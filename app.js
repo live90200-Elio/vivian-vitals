@@ -11,6 +11,7 @@ const state = {
   hr: null,          // 已測得的心跳 (下/分)
   rr: null,          // 已測得的呼吸 (下/分)
   measuredAt: null,
+  weight: null,      // 已輸入的體重 (kg)
 };
 
 // ============ DOM ============
@@ -80,6 +81,15 @@ function finishMeasure() {
 $('tap-btn').addEventListener('click', tap);
 $('reset-btn').addEventListener('click', resetCounter);
 $('finish-btn').addEventListener('click', finishMeasure);
+$('weight-only-btn').addEventListener('click', () => {
+  // 不數心跳呼吸，直接跳到結果頁只記體重
+  state.hr = null; state.rr = null; state.measuredAt = new Date();
+  $('r-time').textContent = formatDateTime(state.measuredAt);
+  $('r-hr').textContent = '—';
+  $('r-rr').textContent = '—';
+  showView('view-result');
+  setTimeout(() => $('r-weight').focus(), 100);
+});
 
 // ============ 結果頁 ============
 $('redo-btn').addEventListener('click', () => {
@@ -97,6 +107,7 @@ async function saveRecord() {
     hr: state.hr ?? '',
     rr: state.rr ?? '',
     note: $('r-note').value.trim(),
+    weight: $('r-weight').value.trim(),
   };
 
   // 本地先存一份（離線也能用）
@@ -122,7 +133,8 @@ async function saveRecord() {
       status.textContent = '✅ 已寫入 Sheets';
       status.className = 'save-status ok';
       // 清空本筆狀態以便下一輪
-      state.hr = null; state.rr = null; $('r-note').value = '';
+      state.hr = null; state.rr = null; state.weight = null;
+      $('r-note').value = ''; $('r-weight').value = '';
     } else {
       throw new Error(data.error || 'unknown');
     }
@@ -161,7 +173,7 @@ function renderHistory() {
     li.innerHTML = `
       <div>
         <div class="date">${r.date} ${r.time}</div>
-        <div class="vals">心跳 <b>${r.hr || '-'}</b> / 呼吸 <b>${r.rr || '-'}</b></div>
+        <div class="vals">心跳 <b>${r.hr || '-'}</b> / 呼吸 <b>${r.rr || '-'}</b>${r.weight ? ` · ⚖️ <b>${r.weight}</b> kg` : ''}</div>
         ${r.note ? `<div class="date">📝 ${r.note}</div>` : ''}
       </div>
     `;
@@ -169,6 +181,7 @@ function renderHistory() {
   });
 
   drawChart(list);
+  drawWeightChart(list);
 }
 
 function drawChart(list) {
@@ -227,6 +240,53 @@ function drawLine(ctx, pts, color) {
   ctx.stroke();
   ctx.fillStyle = color;
   pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); });
+}
+
+function drawWeightChart(list) {
+  const c = $('chart-weight');
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = 160;
+  c.width = w * dpr; c.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const pts = list
+    .map(r => Number(r.weight))
+    .filter(v => v > 0);
+
+  if (pts.length === 0) {
+    ctx.fillStyle = '#9ca3af'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('尚無體重紀錄', w / 2, h / 2);
+    return;
+  }
+  if (pts.length === 1) {
+    ctx.fillStyle = '#10b981'; ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`⚖️ ${pts[0]} kg`, w / 2, h / 2 + 10);
+    return;
+  }
+
+  const pad = 36;
+  const max = Math.max(...pts) * 1.05;
+  const min = Math.max(0, Math.min(...pts) * 0.95);
+  const range = max - min || 1;
+
+  ctx.strokeStyle = '#e5e7eb';
+  ctx.beginPath();
+  ctx.moveTo(pad, 10); ctx.lineTo(pad, h - 20);
+  ctx.lineTo(w - 10, h - 20);
+  ctx.stroke();
+
+  ctx.fillStyle = '#6b7280'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(max.toFixed(2), pad - 4, 14);
+  ctx.fillText(min.toFixed(2), pad - 4, h - 22);
+
+  const xStep = (w - pad - 20) / (pts.length - 1);
+  const yScale = (v) => h - 20 - ((v - min) / range) * (h - 40);
+  drawLine(ctx, pts.map((v, i) => [pad + i * xStep, yScale(v)]), '#10b981');
+
+  ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#10b981'; ctx.fillText('● 體重 (kg)', w - 95, 18);
 }
 
 // ============ 時間格式 ============

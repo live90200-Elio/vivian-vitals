@@ -128,8 +128,26 @@ html, body {
 }
 .tabbar button.active { color: var(--pink-dark); font-weight: 700; }
 
-#chart {
+#chart, #chart-weight {
   width: 100%; background: var(--card);
   border: 1px solid var(--border); border-radius: 12px;
-  margin-top: 10px;
+  margin-top: 6px;
+}
+
+.chart-subtitle {
+  font-size: 14px; color: var(--muted);
+  margin: 16px 0 4px; font-weight: 600;
+}
+
+.weight-input {
+  width: 100%; border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; font-size: 18px; font-family: inherit;
+  margin-bottom: 4px;
+}
+
+.weight-only-link {
+  display: block; width: 100%; margin-top: 14px;
+  background: transparent; border: 1px dashed var(--border);
+  color: var(--pink-dark); padding: 12px; border-radius: 12px;
+  font-size: 14px; cursor: pointer;
 }
