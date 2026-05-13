@@ -1,0 +1,14 @@
+{
+  "name": "Vivian 心肺監測",
+  "short_name": "Vivian",
+  "description": "寵物心跳/呼吸計次紀錄與趨勢儀表板",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fff5f8",
+  "theme_color": "#ec4899",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

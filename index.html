@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ec4899">
+  <title>Vivian 心肺監測</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <!-- View 1: 記錄 -->
+    <section id="view-count" class="view active">
+      <header class="topbar">
+        <h1 id="mode-title">💗 心跳計次</h1>
+        <button id="mode-switch" class="mode-switch">切到呼吸</button>
+      </header>
+
+      <div class="counter-area">
+        <div class="counter-progress">
+          <span id="count">0</span><span class="of">/ 50</span>
+        </div>
+        <div class="estimate">目前推估：<b id="estimate">--</b> 下/分</div>
+        <div class="elapsed">經過 <span id="elapsed">0.0</span> 秒</div>
+      </div>
+
+      <button id="tap-btn" class="tap-btn">💗<br><span>點一下計次</span></button>
+
+      <div class="actions">
+        <button id="reset-btn" class="ghost-btn">重設</button>
+        <button id="finish-btn" class="ghost-btn">提早結束</button>
+      </div>
+    </section>
+
+    <!-- View 2: 結果 -->
+    <section id="view-result" class="view">
+      <div class="result-card">
+        <div class="ok">✅ 已記錄</div>
+        <div class="result-line"><span>時間</span><b id="r-time">-</b></div>
+        <div class="result-line"><span>心跳</span><b><span id="r-hr">-</span> 下/分</b></div>
+        <div class="result-line"><span>呼吸</span><b><span id="r-rr">-</span> 下/分</b></div>
+        <label class="note-label">備註（選填）</label>
+        <textarea id="r-note" placeholder="例：剛運動完 / 睡覺中 / 喘"></textarea>
+        <div class="result-actions">
+          <button id="save-btn" class="primary-btn">儲存到 Sheets</button>
+          <button id="redo-btn" class="ghost-btn">重做這次</button>
+        </div>
+        <div id="save-status" class="save-status"></div>
+      </div>
+    </section>
+
+    <!-- View 3: 歷史 -->
+    <section id="view-history" class="view">
+      <header class="topbar"><h1>📈 歷史紀錄</h1></header>
+      <canvas id="chart" height="220"></canvas>
+      <ul id="history-list" class="history-list"></ul>
+      <p id="history-empty" class="empty">尚無資料。先去記一筆吧 💗</p>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="view-count" class="active">記錄</button>
+    <button data-view="view-result">結果</button>
+    <button data-view="view-history">歷史</button>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    }
+  </script>
+</body>
+</html>
