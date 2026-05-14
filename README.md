@@ -31,5 +31,10 @@
 
 ## 目前狀態
 
-✅ 骨架完成（含三個畫面、計次邏輯、推估、本地存、折線圖、Sheets 寫入、PWA 設定）
-⏳ 待做：圖示 PNG（`icon-192.png` / `icon-512.png`）、Sheets URL 填入
+✅ **已上線可用**（5/14 確認）
+
+- 三個畫面、計次邏輯、推估、本地存、折線圖、Sheets 寫入、PWA 設定 — 全完成
+- 圖示 PNG（`icon-192.png` 6.8KB / `icon-512.png` 30KB）— 已產
+- `SHEETS_API_URL` 已填入真實 Apps Script Web App
+- GitHub repo：[live90200-Elio/vivian-vitals](https://github.com/live90200-Elio/vivian-vitals)（`main` 分支）
+- `.gitignore` 已補（排除 OS 雜檔 + IDE 設定 + node_modules）
